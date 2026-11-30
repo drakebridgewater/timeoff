@@ -2,3 +2,12 @@ node_modules/
 data/
 .env
 .DS_Store
+# Copied from node_modules/@drakebridgewater/style by bridgewater-copy (bridgewater.json) on npm install and before dev
+public/brand/
+public/favicon.svg
+public/favicon-32.png
+public/apple-touch-icon.png
+public/icon-192.png
+public/icon-512.png
+public/icon-maskable-512.png
+public/og-image.png
