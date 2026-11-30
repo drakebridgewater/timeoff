@@ -9,10 +9,14 @@
   },
   "scripts": {
     "start": "node server/index.js",
+    "predev": "bridgewater-copy",
     "dev": "node --watch server/index.js",
     "test": "node --test \"test/*.test.js\"",
     "check": "for f in server/*.js scripts/*.js public/js/*.js; do node --check \"$f\" || exit 1; done",
     "import": "node scripts/import-sheet.js",
-    "sync-brand": "sh scripts/sync-brand.sh"
+    "postinstall": "bridgewater-copy"
+  },
+  "devDependencies": {
+    "@drakebridgewater/style": "github:drakebridgewater/style.bridgewater#v2.1.0"
   }
 }

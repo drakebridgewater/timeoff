@@ -44,8 +44,8 @@ To stop it when idle, add `deploy/docker-compose.sablier.yml` to the stack. The 
 
 ## Brand
 
-`public/brand/` is copied from the brand repo. After the brand changes:
-
-```bash
-BRAND_DIR=../bridgewater-brand npm run sync-brand
-```
+The style is a dev dependency pinned to a release tag (`github:drakebridgewater/style.bridgewater#v2.1.0`). `npm install`
+copies what `bridgewater.json` asks for into the git-ignored `public/brand/` and the favicons in `public/`, and the
+Dockerfile does the same in a build stage, so the runtime image still installs nothing. Renovate (`renovate.json`) opens
+a pull request for each new release of the style; to take one by hand, change the tag in `package.json` and run
+`npm install`.

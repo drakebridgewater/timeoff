@@ -1,0 +1,6 @@
+{
+  "sig": "teal",
+  "styles": "public/brand",
+  "icons": "public",
+  "include": ["bridgewater.css", "bundle.js", "fonts"]
+}
