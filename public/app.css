@@ -52,10 +52,8 @@ table.entries .reported { white-space: nowrap; }
 
 /* ---------- years table ---------- */
 table.years th[scope="row"] { font-weight: 400; }
-table.years .meter-cell { width: 30%; }
-.meter { position: relative; display: block; height: 8px; background: var(--line); border-radius: var(--radius-sm); }
-.meter__fill { position: absolute; inset: 0 auto 0 0; background: var(--sig-bright); border-radius: var(--radius-sm); }
-.meter__mark { position: absolute; top: -3px; bottom: -3px; width: var(--rule); background: var(--ink); }
+/* This year against the allowance, above the table. */
+.year-meter { max-width: var(--measure); margin-bottom: var(--space-6); }
 @media (max-width: 559px) { .hide-phone { display: none; } }
 
 /* ---------- settings ---------- */

@@ -458,7 +458,6 @@ function renderYears() {
   const expected = state.settings.expectedDays;
   const full = years.filter((y) => y.year < new Date().getFullYear());
   const avg = full.length ? full.reduce((s, y) => s + y.days, 0) / full.length : 0;
-  const max = Math.max(expected, ...years.map((y) => y.days));
   const unreported = years.reduce((s, y) => s + y.unreported, 0);
 
   const meta = [mono(plural(years.length, "year")), " · ", "average ", mono(`${avg.toFixed(1)} days`), " · ", "expected ", mono(`${num(expected)} days`)];
@@ -474,24 +473,36 @@ function renderYears() {
       h("td", { class: "num" }, mono(days(y.hours))),
       h("td", { class: "num hide-phone" }, mono(num(y.hours))),
       h("td", { class: "num" }, mono(diff === 0 ? "0" : `${diff > 0 ? "+" : "−"}${num(Math.abs(diff))}`)),
-      h(
-        "td",
-        { class: "meter-cell hide-phone", "aria-hidden": "true" },
-        h("span", { class: "meter" }, h("span", { class: "meter__fill", style: `width:${(y.days / max) * 100}%` }), h("span", { class: "meter__mark", style: `left:${(expected / max) * 100}%` })),
-      ),
       h("td", null, y.totalOnly ? h("span", { class: "bw-comment" }, "total only") : y.unreported ? h("span", { class: "bw-warn" }, `${y.unreported} not reported`) : h("span", { class: "bw-comment" }, "all reported")),
     );
   });
 
+  // This year against the allowance. Past the allowance the bar stretches to the days
+  // taken, so the expected tick sits inside it and the note turns amber.
+  const thisYear = new Date().getFullYear();
+  const used = years.find((y) => y.year === thisYear)?.days ?? 0;
+  const left = expected - used;
+  const meter = B.Meter({
+    label: `${thisYear} so far`,
+    value: used,
+    max: Math.max(expected, used),
+    text: `${num(used)} of ${num(expected)} d`,
+    warn: 2, danger: 2, // no amber or red fill: the note says when it is over
+    mark: expected,
+    markLabel: `${num(expected)} d expected`,
+    note: left < 0 ? `${num(-left)} d over` : `${num(left)} d left`,
+  });
+
   $("#view").replaceChildren(
     pageHead("Years", meta, [B.Button({ label: "Export all", variant: "secondary", href: "/api/export.csv", ariaLabel: "Export every year as CSV" })]),
+    h("div", { class: "year-meter" }, meter),
     h(
       "table",
       { class: "years" },
       h(
         "thead",
         null,
-        h("tr", null, h("th", { scope: "col" }, "Year"), h("th", { scope: "col", class: "num" }, "Days"), h("th", { scope: "col", class: "num hide-phone" }, "Hours"), h("th", { scope: "col", class: "num" }, "Against expected"), h("th", { scope: "col", class: "hide-phone" }, h("span", { class: "bw-visually-hidden" }, "Days against expected")), h("th", { scope: "col" }, "Reporting")),
+        h("tr", null, h("th", { scope: "col" }, "Year"), h("th", { scope: "col", class: "num" }, "Days"), h("th", { scope: "col", class: "num hide-phone" }, "Hours"), h("th", { scope: "col", class: "num" }, "Against expected"), h("th", { scope: "col" }, "Reporting")),
       ),
       h("tbody", null, rows),
     ),
