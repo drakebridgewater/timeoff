@@ -48,16 +48,8 @@ const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`
 const listJoin = (items) => (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
 /* ---------- toast ---------- */
-let toastTimer;
-function toast(msg, isError = false) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.dataset.error = isError ? "" : null;
-  if (!isError) delete t.dataset.error;
-  t.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), isError ? 6000 : 2500);
-}
+// Errors stay until dismissed (the shared toast's err default).
+const toast = (message, isError = false) => B.toast({ message, role: isError ? "err" : "ok" });
 
 /* ---------- state and routing ---------- */
 const state = { me: null, settings: { expectedDays: 24, types: [] }, year: null, entries: [], years: null };

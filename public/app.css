@@ -79,16 +79,3 @@ table.years .meter-cell { width: 30%; }
 .plan[hidden] { display: none; }
 .plan p + p { margin-top: var(--space-2); }
 .plan__label { font-weight: 500; color: var(--ink); }
-
-/* ---------- toast ---------- */
-.toast {
-  position: fixed; left: 50%; bottom: var(--space-5); transform: translateX(-50%);
-  max-width: calc(100vw - 2 * var(--space-4));
-  padding: var(--space-3) var(--space-4);
-  background: var(--ink); color: var(--page);
-  border-radius: var(--radius-sm);
-  font: var(--type-small);
-  z-index: 10;
-}
-.toast[data-error] { background: var(--red-tint); color: var(--red); border: var(--hairline) solid var(--red); }
-.toast[hidden] { display: none; }
