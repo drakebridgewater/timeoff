@@ -163,9 +163,9 @@ function yearMeta() {
     " · ",
     mono(plural(hours, "hour")),
     " · ",
-    left >= 0 ? `${plural(left, "day")} left` : h("span", { class: "over" }, `${plural(-left, "day")} over`),
+    left >= 0 ? `${plural(left, "day")} left` : h("span", { class: "bw-err" }, `${plural(-left, "day")} over`),
   ];
-  if (unreported.length) meta.push(" · ", h("span", { class: "attn" }, `${unreported.length} not reported`));
+  if (unreported.length) meta.push(" · ", h("span", { class: "bw-warn" }, `${unreported.length} not reported`));
   return meta;
 }
 
@@ -246,7 +246,7 @@ function reportedCell(e) {
   const id = `rep-${e.id}`;
   const box = h("input", { type: "checkbox", id, checked: e.reported, "aria-label": `Reported to employer, ${fmtDay(e.date)}` });
   box.addEventListener("change", () => setReported(e, box.checked));
-  return h("label", { class: "report", for: id }, box, h("span", { class: e.reported ? "report__word" : "report__word attn" }, e.reported ? "reported" : "not reported"));
+  return h("label", { class: "report", for: id }, box, h("span", { class: e.reported ? "report__word" : "report__word bw-warn" }, e.reported ? "reported" : "not reported"));
 }
 
 function entryRow(e) {
@@ -255,7 +255,7 @@ function entryRow(e) {
     { "data-id": e.id },
     h("td", { class: "date" }, mono(fmtDay(e.date))),
     h("td", { class: "num hours" }, e.hours || e.needsReport ? mono(num(e.hours)) : h("span", { class: "bw-comment" }, "–")),
-    h("td", { class: "type" }, e.type || h("span", { class: "attn" }, "no type")),
+    h("td", { class: "type" }, e.type || h("span", { class: "bw-warn" }, "no type")),
     h("td", { class: "reason bw-soft" }, e.reason),
     h("td", { class: "reported" }, reportedCell(e)),
     h("td", { class: "edit" }, B.Button({ label: "Edit", variant: "quiet", size: "sm", ariaLabel: `Edit ${fmtDay(e.date)}`, onClick: () => entryDialog(e) })),
@@ -438,7 +438,7 @@ const SKIP_WHY = { holiday: "holidays", weekend: "weekend", logged: "already log
 function planText({ add, skipped }) {
   const out = [];
   if (add.length) out.push(h("p", null, h("span", { class: "plan__label" }, `Adds ${plural(add.length, "day")}: `), listJoin(add.map(fmtDay)), "."));
-  else out.push(h("p", { class: "attn" }, "Nothing to add: every day in that range is a weekend, a holiday or already logged."));
+  else out.push(h("p", { class: "bw-warn" }, "Nothing to add: every day in that range is a weekend, a holiday or already logged."));
   const groups = Object.keys(SKIP_WHY)
     .map((why) => [why, skipped.filter((s) => s.why === why)])
     .filter(([, list]) => list.length);
@@ -462,7 +462,7 @@ function renderYears() {
   const unreported = years.reduce((s, y) => s + y.unreported, 0);
 
   const meta = [mono(plural(years.length, "year")), " · ", "average ", mono(`${avg.toFixed(1)} days`), " · ", "expected ", mono(`${num(expected)} days`)];
-  if (unreported) meta.push(" · ", h("span", { class: "attn" }, `${unreported} not reported`));
+  if (unreported) meta.push(" · ", h("span", { class: "bw-warn" }, `${unreported} not reported`));
 
   const rows = years.map((y) => {
     const diff = y.days - expected;
@@ -479,7 +479,7 @@ function renderYears() {
         { class: "meter-cell hide-phone", "aria-hidden": "true" },
         h("span", { class: "meter" }, h("span", { class: "meter__fill", style: `width:${(y.days / max) * 100}%` }), h("span", { class: "meter__mark", style: `left:${(expected / max) * 100}%` })),
       ),
-      h("td", null, y.totalOnly ? h("span", { class: "bw-comment" }, "total only") : y.unreported ? h("span", { class: "attn" }, `${y.unreported} not reported`) : h("span", { class: "bw-comment" }, "all reported")),
+      h("td", null, y.totalOnly ? h("span", { class: "bw-comment" }, "total only") : y.unreported ? h("span", { class: "bw-warn" }, `${y.unreported} not reported`) : h("span", { class: "bw-comment" }, "all reported")),
     );
   });
 

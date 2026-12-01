@@ -1,8 +1,6 @@
 /* Time off: only what the brand stylesheet does not already cover. Tokens only, no hex. */
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.attn { color: var(--amber-text); }
-.over { color: var(--amber-text); }
 .num { text-align: right; }
 .note { margin-top: var(--space-5); font: var(--type-small); }
 
@@ -28,7 +26,7 @@ table.entries .reported { white-space: nowrap; }
 .report { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
 .report input { width: 18px; height: 18px; margin: 0; accent-color: var(--sig-fill); flex: none; cursor: pointer; }
 .report__word { font: var(--type-mono); }
-.report__word:not(.attn) { color: var(--comment); }
+.report__word:not(.bw-warn) { color: var(--comment); }
 
 @media (max-width: 559px) {
   table.entries thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
