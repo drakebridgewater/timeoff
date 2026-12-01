@@ -51,6 +51,16 @@ const listJoin = (items) => (items.length < 3 ? items.join(" and ") : `${items.s
 // Errors stay until dismissed (the shared toast's err default).
 const toast = (message, isError = false) => B.toast({ message, role: isError ? "err" : "ok" });
 
+/* ---------- form-level error: a shared err Notice in a slot ---------- */
+function formError() {
+  const el = h("div", { class: "form-alert", hidden: true });
+  return {
+    el,
+    show(message) { el.replaceChildren(B.Notice({ role: "err", message })); el.hidden = false; },
+    clear() { el.hidden = true; el.replaceChildren(); },
+  };
+}
+
 /* ---------- state and routing ---------- */
 const state = { me: null, settings: { expectedDays: 24, types: [] }, year: null, entries: [], years: null };
 
@@ -325,7 +335,7 @@ function entryDialog(entry) {
   });
   const fReason = B.Field({ label: "Reason", type: "text", value: editing ? entry.reason : "" });
   const fReported = B.Field({ label: "Reported to employer", type: "checkbox", checked: editing ? entry.reported : false });
-  const err = h("p", { class: "form-error", role: "alert", hidden: true });
+  const err = formError();
 
   const values = () => ({
     date: fDate.control.value,
@@ -338,7 +348,7 @@ function entryDialog(entry) {
 
   async function save(e) {
     e.preventDefault();
-    err.hidden = true;
+    err.clear();
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -357,8 +367,7 @@ function entryDialog(entry) {
       if (y !== state.year) go(y === new Date().getFullYear() ? "/" : `/${y}`);
       else route();
     } catch (ex) {
-      err.textContent = ex.message;
-      err.hidden = false;
+      err.show(ex.message);
       btn.disabled = false;
     }
   }
@@ -377,8 +386,7 @@ function entryDialog(entry) {
       toast(`${fmtShort(entry.date)} deleted`);
       route();
     } catch (ex) {
-      err.textContent = ex.message;
-      err.hidden = false;
+      err.show(ex.message);
     }
   }
 
@@ -389,7 +397,7 @@ function entryDialog(entry) {
   ];
   const dlg = B.Dialog(
     { title: editing ? `Edit ${fmtShort(entry.date)}` : "Add time off", actions, className: "entry-dialog", onClose: () => dlg.remove() },
-    h("div", { class: "bw-stack" }, err, fEnd ? [h("div", { class: "pair" }, fDate, fEnd), plan] : fDate, fHours, fType, fReason, fReported),
+    h("div", { class: "bw-stack" }, err.el, fEnd ? [h("div", { class: "pair" }, fDate, fEnd), plan] : fDate, fHours, fType, fReason, fReported),
   );
   if (fEnd) {
     const addBtn = dlg.querySelector('button[value="save"]');
@@ -414,7 +422,7 @@ function entryDialog(entry) {
         addBtn.disabled = !p.add.length;
       } catch (ex) {
         if (mine !== seq) return;
-        plan.replaceChildren(h("p", { class: "form-error" }, ex.message));
+        plan.replaceChildren(B.Notice({ role: "err", message: ex.message }));
         addBtn.textContent = "Add";
         addBtn.disabled = true;
       }
@@ -499,17 +507,16 @@ function renderSettings() {
   fDays.control.max = "366";
   fDays.control.step = "0.5";
   const fTypes = B.Field({ label: "Types", type: "textarea", value: s.types.join("\n"), rows: 7, hint: "One per line. These fill the Type list when you add a day." });
-  const err = h("p", { class: "form-error", role: "alert", hidden: true });
+  const err = formError();
 
   async function save() {
-    err.hidden = true;
+    err.clear();
     try {
       state.settings = await api("settings", { method: "PUT", body: { expectedDays: fDays.control.value, types: fTypes.control.value } });
       toast("Settings saved");
       renderSettings();
     } catch (ex) {
-      err.textContent = ex.message;
-      err.hidden = false;
+      err.show(ex.message);
     }
   }
 
@@ -518,7 +525,7 @@ function renderSettings() {
     h(
       "form",
       { class: "bw-form", onSubmit: (e) => (e.preventDefault(), save()) },
-      err,
+      err.el,
       fDays,
       fTypes,
       h("div", { class: "bw-form__actions" }, B.Button({ label: "Cancel", variant: "secondary", onClick: () => renderSettings() }), B.Button({ label: "Save", variant: "primary", type: "submit" })),

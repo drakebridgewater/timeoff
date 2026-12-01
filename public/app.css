@@ -5,8 +5,6 @@
 .over { color: var(--amber-text); }
 .num { text-align: right; }
 .note { margin-top: var(--space-5); font: var(--type-small); }
-.form-error { color: var(--red); font: var(--type-small); }
-.form-error[hidden] { display: none; }
 
 /* The one panel on the year page: what is not reported yet. */
 .bw-panel { margin-bottom: var(--space-6); }
@@ -64,7 +62,7 @@ table.years .meter-cell { width: 30%; }
 @media (max-width: 559px) { .hide-phone { display: none; } }
 
 /* ---------- settings ---------- */
-.bw-form .form-error { margin-bottom: var(--space-4); }
+.bw-form > .form-alert { margin-bottom: var(--space-4); }
 .data { margin-top: var(--space-7); }
 .data p + p { margin-top: var(--space-3); }
 
