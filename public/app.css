@@ -1,6 +1,5 @@
 /* Time off: only what the brand stylesheet does not already cover. Tokens only, no hex. */
 
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .num { text-align: right; }
 .note { margin-top: var(--space-5); font: var(--type-small); }
 

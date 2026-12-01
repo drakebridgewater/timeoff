@@ -236,7 +236,7 @@ function entryTable(list) {
   return h(
     "table",
     { class: "entries" },
-    h("thead", null, h("tr", null, h("th", { scope: "col" }, "Date"), h("th", { scope: "col", class: "num" }, "Hours"), h("th", { scope: "col" }, "Type"), h("th", { scope: "col" }, "Reason"), h("th", { scope: "col" }, "Reported"), h("th", { scope: "col" }, h("span", { class: "sr" }, "Actions")))),
+    h("thead", null, h("tr", null, h("th", { scope: "col" }, "Date"), h("th", { scope: "col", class: "num" }, "Hours"), h("th", { scope: "col" }, "Type"), h("th", { scope: "col" }, "Reason"), h("th", { scope: "col" }, "Reported"), h("th", { scope: "col" }, h("span", { class: "bw-visually-hidden" }, "Actions")))),
     body,
   );
 }
@@ -491,7 +491,7 @@ function renderYears() {
       h(
         "thead",
         null,
-        h("tr", null, h("th", { scope: "col" }, "Year"), h("th", { scope: "col", class: "num" }, "Days"), h("th", { scope: "col", class: "num hide-phone" }, "Hours"), h("th", { scope: "col", class: "num" }, "Against expected"), h("th", { scope: "col", class: "hide-phone" }, h("span", { class: "sr" }, "Days against expected")), h("th", { scope: "col" }, "Reporting")),
+        h("tr", null, h("th", { scope: "col" }, "Year"), h("th", { scope: "col", class: "num" }, "Days"), h("th", { scope: "col", class: "num hide-phone" }, "Hours"), h("th", { scope: "col", class: "num" }, "Against expected"), h("th", { scope: "col", class: "hide-phone" }, h("span", { class: "bw-visually-hidden" }, "Days against expected")), h("th", { scope: "col" }, "Reporting")),
       ),
       h("tbody", null, rows),
     ),
