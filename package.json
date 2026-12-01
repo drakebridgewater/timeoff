@@ -17,6 +17,6 @@
     "postinstall": "bridgewater-copy"
   },
   "devDependencies": {
-    "@drakebridgewater/style": "github:drakebridgewater/style.bridgewater#v2.1.0"
+    "@drakebridgewater/style": "github:drakebridgewater/style.bridgewater#v2.2.0"
   }
 }
