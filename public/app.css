@@ -4,7 +4,6 @@
 .attn { color: var(--amber-text); }
 .over { color: var(--amber-text); }
 .num { text-align: right; }
-.empty { margin-top: var(--space-5); }
 .note { margin-top: var(--space-5); font: var(--type-small); }
 .form-error { color: var(--red); font: var(--type-small); }
 .form-error[hidden] { display: none; }

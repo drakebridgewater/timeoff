@@ -199,7 +199,7 @@ function renderYear() {
   $("#view").replaceChildren(
     pageHead(String(year), yearMeta(), actions),
     h("div", { id: "panel-slot" }, panel),
-    h("section", { class: "bw-section" }, listHead, list.length ? entryTable(list) : h("p", { class: "empty bw-soft" }, `Nothing logged for ${year} yet.`)),
+    h("section", { class: "bw-section" }, listHead, list.length ? entryTable(list) : B.State({ title: `Nothing logged for ${year} yet`, message: "Days you add show up here." })),
   );
 }
 
