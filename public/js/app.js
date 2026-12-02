@@ -48,15 +48,17 @@ const plural = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`
 const listJoin = (items) => (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
 /* ---------- toast ---------- */
-let toastTimer;
-function toast(msg, isError = false) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.dataset.error = isError ? "" : null;
-  if (!isError) delete t.dataset.error;
-  t.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), isError ? 6000 : 2500);
+// Errors stay until dismissed (the shared toast's err default).
+const toast = (message, isError = false) => B.toast({ message, role: isError ? "err" : "ok" });
+
+/* ---------- form-level error: a shared err Notice in a slot ---------- */
+function formError() {
+  const el = h("div", { class: "form-alert", hidden: true });
+  return {
+    el,
+    show(message) { el.replaceChildren(B.Notice({ role: "err", message })); el.hidden = false; },
+    clear() { el.hidden = true; el.replaceChildren(); },
+  };
 }
 
 /* ---------- state and routing ---------- */
@@ -161,9 +163,9 @@ function yearMeta() {
     " · ",
     mono(plural(hours, "hour")),
     " · ",
-    left >= 0 ? `${plural(left, "day")} left` : h("span", { class: "over" }, `${plural(-left, "day")} over`),
+    left >= 0 ? `${plural(left, "day")} left` : h("span", { class: "bw-err" }, `${plural(-left, "day")} over`),
   ];
-  if (unreported.length) meta.push(" · ", h("span", { class: "attn" }, `${unreported.length} not reported`));
+  if (unreported.length) meta.push(" · ", h("span", { class: "bw-warn" }, `${unreported.length} not reported`));
   return meta;
 }
 
@@ -207,7 +209,7 @@ function renderYear() {
   $("#view").replaceChildren(
     pageHead(String(year), yearMeta(), actions),
     h("div", { id: "panel-slot" }, panel),
-    h("section", { class: "bw-section" }, listHead, list.length ? entryTable(list) : h("p", { class: "empty bw-soft" }, `Nothing logged for ${year} yet.`)),
+    h("section", { class: "bw-section" }, listHead, list.length ? entryTable(list) : B.State({ title: `Nothing logged for ${year} yet`, message: "Days you add show up here." })),
   );
 }
 
@@ -234,7 +236,7 @@ function entryTable(list) {
   return h(
     "table",
     { class: "entries" },
-    h("thead", null, h("tr", null, h("th", { scope: "col" }, "Date"), h("th", { scope: "col", class: "num" }, "Hours"), h("th", { scope: "col" }, "Type"), h("th", { scope: "col" }, "Reason"), h("th", { scope: "col" }, "Reported"), h("th", { scope: "col" }, h("span", { class: "sr" }, "Actions")))),
+    h("thead", null, h("tr", null, h("th", { scope: "col" }, "Date"), h("th", { scope: "col", class: "num" }, "Hours"), h("th", { scope: "col" }, "Type"), h("th", { scope: "col" }, "Reason"), h("th", { scope: "col" }, "Reported"), h("th", { scope: "col" }, h("span", { class: "bw-visually-hidden" }, "Actions")))),
     body,
   );
 }
@@ -244,7 +246,7 @@ function reportedCell(e) {
   const id = `rep-${e.id}`;
   const box = h("input", { type: "checkbox", id, checked: e.reported, "aria-label": `Reported to employer, ${fmtDay(e.date)}` });
   box.addEventListener("change", () => setReported(e, box.checked));
-  return h("label", { class: "report", for: id }, box, h("span", { class: e.reported ? "report__word" : "report__word attn" }, e.reported ? "reported" : "not reported"));
+  return h("label", { class: "report", for: id }, box, h("span", { class: e.reported ? "report__word" : "report__word bw-warn" }, e.reported ? "reported" : "not reported"));
 }
 
 function entryRow(e) {
@@ -253,7 +255,7 @@ function entryRow(e) {
     { "data-id": e.id },
     h("td", { class: "date" }, mono(fmtDay(e.date))),
     h("td", { class: "num hours" }, e.hours || e.needsReport ? mono(num(e.hours)) : h("span", { class: "bw-comment" }, "–")),
-    h("td", { class: "type" }, e.type || h("span", { class: "attn" }, "no type")),
+    h("td", { class: "type" }, e.type || h("span", { class: "bw-warn" }, "no type")),
     h("td", { class: "reason bw-soft" }, e.reason),
     h("td", { class: "reported" }, reportedCell(e)),
     h("td", { class: "edit" }, B.Button({ label: "Edit", variant: "quiet", size: "sm", ariaLabel: `Edit ${fmtDay(e.date)}`, onClick: () => entryDialog(e) })),
@@ -333,7 +335,7 @@ function entryDialog(entry) {
   });
   const fReason = B.Field({ label: "Reason", type: "text", value: editing ? entry.reason : "" });
   const fReported = B.Field({ label: "Reported to employer", type: "checkbox", checked: editing ? entry.reported : false });
-  const err = h("p", { class: "form-error", role: "alert", hidden: true });
+  const err = formError();
 
   const values = () => ({
     date: fDate.control.value,
@@ -346,7 +348,7 @@ function entryDialog(entry) {
 
   async function save(e) {
     e.preventDefault();
-    err.hidden = true;
+    err.clear();
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -365,8 +367,7 @@ function entryDialog(entry) {
       if (y !== state.year) go(y === new Date().getFullYear() ? "/" : `/${y}`);
       else route();
     } catch (ex) {
-      err.textContent = ex.message;
-      err.hidden = false;
+      err.show(ex.message);
       btn.disabled = false;
     }
   }
@@ -385,8 +386,7 @@ function entryDialog(entry) {
       toast(`${fmtShort(entry.date)} deleted`);
       route();
     } catch (ex) {
-      err.textContent = ex.message;
-      err.hidden = false;
+      err.show(ex.message);
     }
   }
 
@@ -397,7 +397,7 @@ function entryDialog(entry) {
   ];
   const dlg = B.Dialog(
     { title: editing ? `Edit ${fmtShort(entry.date)}` : "Add time off", actions, className: "entry-dialog", onClose: () => dlg.remove() },
-    h("div", { class: "bw-stack" }, err, fEnd ? [h("div", { class: "pair" }, fDate, fEnd), plan] : fDate, fHours, fType, fReason, fReported),
+    h("div", { class: "bw-stack" }, err.el, fEnd ? [h("div", { class: "pair" }, fDate, fEnd), plan] : fDate, fHours, fType, fReason, fReported),
   );
   if (fEnd) {
     const addBtn = dlg.querySelector('button[value="save"]');
@@ -422,7 +422,7 @@ function entryDialog(entry) {
         addBtn.disabled = !p.add.length;
       } catch (ex) {
         if (mine !== seq) return;
-        plan.replaceChildren(h("p", { class: "form-error" }, ex.message));
+        plan.replaceChildren(B.Notice({ role: "err", message: ex.message }));
         addBtn.textContent = "Add";
         addBtn.disabled = true;
       }
@@ -438,7 +438,7 @@ const SKIP_WHY = { holiday: "holidays", weekend: "weekend", logged: "already log
 function planText({ add, skipped }) {
   const out = [];
   if (add.length) out.push(h("p", null, h("span", { class: "plan__label" }, `Adds ${plural(add.length, "day")}: `), listJoin(add.map(fmtDay)), "."));
-  else out.push(h("p", { class: "attn" }, "Nothing to add: every day in that range is a weekend, a holiday or already logged."));
+  else out.push(h("p", { class: "bw-warn" }, "Nothing to add: every day in that range is a weekend, a holiday or already logged."));
   const groups = Object.keys(SKIP_WHY)
     .map((why) => [why, skipped.filter((s) => s.why === why)])
     .filter(([, list]) => list.length);
@@ -458,11 +458,10 @@ function renderYears() {
   const expected = state.settings.expectedDays;
   const full = years.filter((y) => y.year < new Date().getFullYear());
   const avg = full.length ? full.reduce((s, y) => s + y.days, 0) / full.length : 0;
-  const max = Math.max(expected, ...years.map((y) => y.days));
   const unreported = years.reduce((s, y) => s + y.unreported, 0);
 
   const meta = [mono(plural(years.length, "year")), " · ", "average ", mono(`${avg.toFixed(1)} days`), " · ", "expected ", mono(`${num(expected)} days`)];
-  if (unreported) meta.push(" · ", h("span", { class: "attn" }, `${unreported} not reported`));
+  if (unreported) meta.push(" · ", h("span", { class: "bw-warn" }, `${unreported} not reported`));
 
   const rows = years.map((y) => {
     const diff = y.days - expected;
@@ -474,24 +473,36 @@ function renderYears() {
       h("td", { class: "num" }, mono(days(y.hours))),
       h("td", { class: "num hide-phone" }, mono(num(y.hours))),
       h("td", { class: "num" }, mono(diff === 0 ? "0" : `${diff > 0 ? "+" : "−"}${num(Math.abs(diff))}`)),
-      h(
-        "td",
-        { class: "meter-cell hide-phone", "aria-hidden": "true" },
-        h("span", { class: "meter" }, h("span", { class: "meter__fill", style: `width:${(y.days / max) * 100}%` }), h("span", { class: "meter__mark", style: `left:${(expected / max) * 100}%` })),
-      ),
-      h("td", null, y.totalOnly ? h("span", { class: "bw-comment" }, "total only") : y.unreported ? h("span", { class: "attn" }, `${y.unreported} not reported`) : h("span", { class: "bw-comment" }, "all reported")),
+      h("td", null, y.totalOnly ? h("span", { class: "bw-comment" }, "total only") : y.unreported ? h("span", { class: "bw-warn" }, `${y.unreported} not reported`) : h("span", { class: "bw-comment" }, "all reported")),
     );
+  });
+
+  // This year against the allowance. Past the allowance the bar stretches to the days
+  // taken, so the expected tick sits inside it and the note turns amber.
+  const thisYear = new Date().getFullYear();
+  const used = years.find((y) => y.year === thisYear)?.days ?? 0;
+  const left = expected - used;
+  const meter = B.Meter({
+    label: `${thisYear} so far`,
+    value: used,
+    max: Math.max(expected, used),
+    text: `${num(used)} of ${num(expected)} d`,
+    warn: 2, danger: 2, // no amber or red fill: the note says when it is over
+    mark: expected,
+    markLabel: `${num(expected)} d expected`,
+    note: left < 0 ? `${num(-left)} d over` : `${num(left)} d left`,
   });
 
   $("#view").replaceChildren(
     pageHead("Years", meta, [B.Button({ label: "Export all", variant: "secondary", href: "/api/export.csv", ariaLabel: "Export every year as CSV" })]),
+    h("div", { class: "year-meter" }, meter),
     h(
       "table",
       { class: "years" },
       h(
         "thead",
         null,
-        h("tr", null, h("th", { scope: "col" }, "Year"), h("th", { scope: "col", class: "num" }, "Days"), h("th", { scope: "col", class: "num hide-phone" }, "Hours"), h("th", { scope: "col", class: "num" }, "Against expected"), h("th", { scope: "col", class: "hide-phone" }, h("span", { class: "sr" }, "Days against expected")), h("th", { scope: "col" }, "Reporting")),
+        h("tr", null, h("th", { scope: "col" }, "Year"), h("th", { scope: "col", class: "num" }, "Days"), h("th", { scope: "col", class: "num hide-phone" }, "Hours"), h("th", { scope: "col", class: "num" }, "Against expected"), h("th", { scope: "col" }, "Reporting")),
       ),
       h("tbody", null, rows),
     ),
@@ -507,17 +518,16 @@ function renderSettings() {
   fDays.control.max = "366";
   fDays.control.step = "0.5";
   const fTypes = B.Field({ label: "Types", type: "textarea", value: s.types.join("\n"), rows: 7, hint: "One per line. These fill the Type list when you add a day." });
-  const err = h("p", { class: "form-error", role: "alert", hidden: true });
+  const err = formError();
 
   async function save() {
-    err.hidden = true;
+    err.clear();
     try {
       state.settings = await api("settings", { method: "PUT", body: { expectedDays: fDays.control.value, types: fTypes.control.value } });
       toast("Settings saved");
       renderSettings();
     } catch (ex) {
-      err.textContent = ex.message;
-      err.hidden = false;
+      err.show(ex.message);
     }
   }
 
@@ -526,7 +536,7 @@ function renderSettings() {
     h(
       "form",
       { class: "bw-form", onSubmit: (e) => (e.preventDefault(), save()) },
-      err,
+      err.el,
       fDays,
       fTypes,
       h("div", { class: "bw-form__actions" }, B.Button({ label: "Cancel", variant: "secondary", onClick: () => renderSettings() }), B.Button({ label: "Save", variant: "primary", type: "submit" })),
